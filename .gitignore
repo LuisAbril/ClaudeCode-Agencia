@@ -1,0 +1,11 @@
+node_modules/
+dist/
+/datos-demo/
+.env
+.superpowers/
+encargos/
+material/
+marca.json
+__pycache__/
+*.blend1
+blender/renders/

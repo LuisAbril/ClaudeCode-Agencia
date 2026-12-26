@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1080px; background: var(--fondo); color: var(--tinta); }
+  section { position: relative; width: 1080px; height: 1350px; padding: 104px 96px 176px; overflow: hidden; }
+  .caja { display: flex; flex-direction: column; justify-content: flex-end; gap: 56px; height: 100%; }
+  h1, p { white-space: pre-line; }
+  h1 {
+    font: 700 var(--titulo) / 1 Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+    font-stretch: 75%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p { font: 400 50px / 1.36 'Segoe UI', Arial, sans-serif; text-wrap: pretty; }
+  p:empty { display: none; }
+  /* El acento marca cuánto se lleva leído: la misma línea crece al pasar de lámina. */
+  .avance { position: absolute; left: 0; bottom: 0; height: 20px; background: var(--acento); }
+  .numero { position: absolute; right: 96px; bottom: 68px; font: 400 32px / 1 Bahnschrift, Arial, sans-serif; }
+  /* Portada: un bloque de acento arriba. */
+  .portada { padding-top: 320px; }
+  .portada::before { content: ''; position: absolute; inset: 0 0 auto; height: 240px; background: var(--acento); }
+</style>
+</head>
+<body>
+<script>
+  /** Pone las láminas y devuelve el número de la primera en la que no cabe el texto, o 0. */
+  function pintar(laminas, estilo) {
+    for (const color of ['fondo', 'tinta', 'acento']) document.body.style.setProperty(`--${color}`, estilo[color])
+    const poner = (padre, etiqueta, clase, texto = '') => {
+      const el = document.createElement(etiqueta)
+      el.className = clase
+      el.textContent = texto // nunca como HTML: los textos no son de fiar
+      return padre.appendChild(el)
+    }
+    const secciones = laminas.map(({ titulo, texto }, i) => {
+      const s = poner(document.body, 'section', i ? '' : 'portada')
+      const caja = poner(s, 'div', 'caja')
+      poner(caja, 'h1', '', titulo)
+      poner(caja, 'p', '', texto.trim()) // en blanco cuenta como vacío
+      if (laminas.length > 1) {
+        poner(s, 'div', 'numero', `${i + 1}/${laminas.length}`)
+        poner(s, 'div', 'avance').style.width = `${(i + 1) / laminas.length * 100}%`
+      }
+      return s
+    })
+    const cabe = (s) => {
+      const caja = s.querySelector('.caja').getBoundingClientRect()
+      return [...s.querySelectorAll('h1, p')].every((el) => {
+        if (!el.textContent) return true
+        const rango = document.createRange()
+        rango.selectNodeContents(el)
+        const r = rango.getBoundingClientRect()
+        return r.left >= caja.left - 1 && r.right <= caja.right + 1 && r.top >= caja.top - 1 && r.bottom <= caja.bottom + 1
+      })
+    }
+    const TAMANOS = [200, 184, 168, 152, 136, 120, 104, 88]
+    // El título más grande que quepa; el mismo en todas las interiores, para que parezcan un conjunto.
+    const ajustar = (grupo, tamanos) => {
+      for (const t of tamanos) {
+        for (const s of grupo) s.style.setProperty('--titulo', `${t}px`)
+        if (grupo.every(cabe)) return
+      }
+    }
+    ajustar(secciones.slice(0, 1), TAMANOS)
+    ajustar(secciones.slice(1), TAMANOS.slice(1)) // la portada puede ir un punto más grande
+    return secciones.findIndex((s) => !cabe(s)) + 1
+  }
+</script>
+</body>
+</html>

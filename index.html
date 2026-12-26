@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Empresa virtual</title>
+    <link rel="icon" type="image/svg+xml" href="/icono.svg" />
+    <link rel="stylesheet" href="/src/web/estilo.css" />
+  </head>
+  <body>
+    <a class="salto" href="#peticion">Ir al encargo</a>
+    <header class="cabecera">
+      <h1><span class="antetitulo">Empresa</span> <span id="empresa">Sin nombre todavía</span></h1>
+      <strong id="demo" class="demo" hidden>Demostración: no usa Claude</strong>
+      <p id="conexion" class="conexion" role="status">Conectando…</p>
+      <button type="button" id="abrir-marca">Ficha de marca</button>
+      <p id="error-abrir-marca" class="error" role="alert"></p>
+    </header>
+
+    <main>
+      <section id="conflicto" class="conflicto" aria-label="Aviso" hidden>
+        <p id="conflicto-texto" role="alert"></p>
+        <p id="conflicto-borrador" class="recortado" tabindex="0" aria-label="Lo que no se ha enviado"></p>
+        <button type="button" id="cerrar-conflicto">Entendido</button>
+      </section>
+
+      <section id="pregunta" class="pregunta" aria-labelledby="pregunta-titulo" hidden>
+        <div id="pregunta-retrato" class="pregunta-retrato"></div>
+        <form id="form-pregunta" novalidate>
+          <h2 id="pregunta-titulo">Tomás te pregunta</h2>
+          <p id="pregunta-encargo" class="nota"></p>
+          <div id="pregunta-texto" class="pregunta-texto" tabindex="0" role="group" aria-label="Pregunta de Tomás"></div>
+          <label for="respuesta">Tu respuesta</label>
+          <textarea id="respuesta" rows="2" maxlength="20000" aria-describedby="error-pregunta"></textarea>
+          <p id="error-pregunta" class="error" role="alert"></p>
+          <button id="responder" class="principal">Responder</button>
+        </form>
+      </section>
+
+      <section class="oficina" aria-labelledby="oficina-titulo">
+        <h2 id="oficina-titulo" class="oculto">Oficina</h2>
+        <div id="escena" class="escena" hidden></div>
+        <p id="oficina-aviso" class="oficina-aviso" role="status"></p>
+        <div id="oficina"></div>
+      </section>
+
+      <section id="ficha" class="panel ficha" aria-labelledby="ficha-nombre">
+        <div class="ficha-cabeza">
+          <div id="ficha-retrato" class="ficha-retrato"></div>
+          <div>
+            <h2 id="ficha-nombre"></h2>
+            <p id="ficha-rol"></p>
+            <p><span id="ficha-estado" class="estado"></span></p>
+          </div>
+        </div>
+        <dl>
+          <dt>Carácter</dt><dd id="ficha-caracter"></dd>
+          <dt>Skills</dt><dd id="ficha-skills"></dd>
+          <dt>Tarea</dt><dd id="ficha-tarea" class="recortado" tabindex="0"></dd>
+          <dt>Entregas</dt><dd><ul id="ficha-entregas" class="archivos-ficha"></ul></dd>
+        </dl>
+      </section>
+
+      <div class="columna">
+        <section class="panel" aria-labelledby="encargo-titulo">
+          <form id="form-encargo" novalidate>
+            <h2 id="encargo-titulo"><label for="peticion">Encargo para el jefe</label></h2>
+            <textarea id="peticion" rows="3" maxlength="20000" placeholder="Por ejemplo: un carrusel sobre cómo regar las plantas en invierno" aria-describedby="encargo-nota error-encargo"></textarea>
+            <p id="error-encargo" class="error" role="alert"></p>
+            <div class="fila">
+              <button id="enviar" class="principal">Enviar encargo</button>
+              <p id="encargo-nota" class="nota"></p>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="material-titulo">
+          <h2 id="material-titulo">Tu material</h2>
+          <p class="nota">Fotos, clips y grabaciones tuyas que el equipo puede usar en los vídeos. Hasta 200 MB cada archivo.</p>
+          <ul id="material" class="material"></ul>
+          <div class="fila">
+            <input type="file" id="archivos" class="oculto" multiple aria-describedby="error-material" />
+            <label for="archivos" class="boton">Añadir archivos</label>
+            <p id="subiendo" class="nota" role="status"></p>
+          </div>
+          <p id="error-material" class="error" role="alert"></p>
+        </section>
+      </div>
+
+      <section class="panel actividad" aria-labelledby="actividad-titulo">
+        <div class="fila separada">
+          <h2 id="actividad-titulo">Actividad</h2>
+          <button type="button" id="parar" class="parar" hidden>Parar</button>
+        </div>
+        <p id="error-parar" class="error" role="alert"></p>
+        <p id="sin-actividad" class="nota">Aquí verás quién trabaja, qué se pasan y qué entregan.</p>
+        <ol id="actividad" class="registro" tabindex="0" aria-labelledby="actividad-titulo"></ol>
+      </section>
+
+      <section id="resultado" class="panel resultado" aria-labelledby="resultado-titulo" hidden>
+        <p id="viendo-otro" class="viendo-otro" hidden>
+          <span id="viendo-otro-texto"></span>
+          <button type="button" id="volver">Volver al encargo actual</button>
+        </p>
+        <h2 id="resultado-titulo" tabindex="-1"></h2>
+        <p><span id="resultado-estado" class="estado"></span> <span id="resultado-fecha" class="nota"></span></p>
+        <p id="resultado-peticion" class="peticion"></p>
+
+        <div id="roto" class="roto" hidden>
+          <p id="roto-motivo"></p>
+          <button type="button" id="reintentar" class="principal">Reintentar</button>
+          <p id="error-reintentar" class="error" role="alert"></p>
+        </div>
+
+        <div id="resumen" class="documento resumen" hidden></div>
+        <div id="decidir" hidden>
+          <div class="fila">
+            <button type="button" id="aprobar" class="principal">Aprobar</button>
+            <button type="button" id="pedir-cambios" aria-expanded="false" aria-controls="form-cambios">Pedir cambios</button>
+          </div>
+          <p class="nota">Aprobar solo cierra el encargo: nada se publica ni se envía. <span id="cambios-plan">Pedir cambios vuelve a usar tu plan de Claude.</span></p>
+          <p id="error-aprobar" class="error" role="alert"></p>
+          <form id="form-cambios" novalidate hidden>
+            <label for="cambios">Qué quieres cambiar</label>
+            <textarea id="cambios" rows="3" maxlength="20000" aria-describedby="error-cambios"></textarea>
+            <p id="error-cambios" class="error" role="alert"></p>
+            <button id="enviar-cambios" class="principal">Enviar cambios</button>
+          </form>
+        </div>
+
+        <h3 id="archivos-titulo">Archivos</h3>
+        <p id="aviso-video" class="nota" hidden>Mira cada vídeo entero antes de publicarlo tú.</p>
+        <ul id="entregas" class="entregas"></ul>
+
+        <details id="conversacion" hidden>
+          <summary>Lo hablado con Tomás</summary>
+          <ol id="mensajes" class="mensajes"></ol>
+        </details>
+      </section>
+
+      <section class="panel anteriores" aria-labelledby="anteriores-titulo">
+        <h2 id="anteriores-titulo">Encargos</h2>
+        <p id="sin-encargos" class="nota">Todavía no has hecho ninguno.</p>
+        <ul id="encargos" class="encargos"></ul>
+        <p id="error-abrir" class="error" role="alert"></p>
+      </section>
+    </main>
+
+    <p id="narrador" class="oculto" aria-live="polite"></p>
+    <p id="alerta" class="oculto" role="alert"></p>
+
+    <dialog id="marca" aria-labelledby="marca-titulo">
+      <form id="form-marca" novalidate>
+        <h2 id="marca-titulo">Ficha de marca</h2>
+        <p class="nota">Tomás y su equipo la leen en cada encargo. La puedes cambiar cuando quieras.</p>
+        <label for="m-nombre">Nombre (obligatorio)</label>
+        <input id="m-nombre" maxlength="200" required aria-describedby="error-marca" autocomplete="off" />
+        <label for="m-tema">De qué trata (obligatorio)</label>
+        <textarea id="m-tema" rows="2" maxlength="2000" required aria-describedby="error-marca"></textarea>
+        <label for="m-publico">A quién le hablas</label>
+        <textarea id="m-publico" rows="2" maxlength="2000"></textarea>
+        <label for="m-tono">Tono</label>
+        <input id="m-tono" maxlength="2000" placeholder="Cercano, con humor…" autocomplete="off" />
+        <label for="m-redes">Redes, separadas por comas</label>
+        <input id="m-redes" maxlength="1000" placeholder="Instagram, TikTok" autocomplete="off" />
+        <label for="m-limites">Límites: lo que no quieres que se diga o se haga</label>
+        <textarea id="m-limites" rows="2" maxlength="5000"></textarea>
+        <p id="error-marca" class="error" role="alert"></p>
+        <div class="fila">
+          <button id="guardar-marca" class="principal">Guardar ficha</button>
+          <button type="button" id="cerrar-marca">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/web/panel.ts"></script>
+  </body>
+</html>

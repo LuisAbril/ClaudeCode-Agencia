@@ -1,0 +1,27 @@
+{
+  "name": "empresa-virtual",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/servidor/iniciar.mjs",
+    "demo": "node src/servidor/iniciar-demo.mjs",
+    "modelo": "node blender/generar.mjs",
+    "capturar": "node blender/capturar.mjs",
+    "visor": "vite --host 127.0.0.1 --open /src/web/visor.html",
+    "test": "vitest run",
+    "tipos": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
